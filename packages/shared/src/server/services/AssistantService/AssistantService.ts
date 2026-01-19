@@ -64,14 +64,18 @@ export class AssistantService {
 
   /**
    * Add message to a conversation
+   * The message is processed asynchronously by the model. In the meantime, the message and/or conversation are created.
+   * The model's response is then stored also as a message linked to the conversation, and returned downstream.
    */
   public static async addMessage(
     userId: string,
     content: MessageDomain["content"],
     sender: MessageDomain["sender"],
     conversationId?: string,
-  ): Promise<{ userMessage: MessageDomain; llmResponse: string }> {
+  ): Promise<{ userMessage: MessageDomain }> {
     let userMessage, conversation;
+
+    const modelResponsePromise = this.processUserMessage(content);
 
     if (conversationId) {
       conversation = await prisma.conversation.update({
@@ -111,19 +115,18 @@ export class AssistantService {
 
     if (!conversation) throw new InternalServerError("Unexpected error");
 
-    const response = await this.processUserMessage(userMessage.content);
+    const modelResponse = await modelResponsePromise;
 
     await prisma.message.create({
       data: {
         conversationId: conversation.id,
         sender: "assistant",
-        content: response,
+        content: modelResponse,
       },
     });
 
     return {
       userMessage: MessageDomainSchema.parse(userMessage),
-      llmResponse: response,
     };
   }
 
