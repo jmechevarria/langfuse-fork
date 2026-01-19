@@ -175,6 +175,11 @@ export const SurveyName = {
   USER_ONBOARDING: "user_onboarding",
 } as const;
 export type SurveyName = (typeof SurveyName)[keyof typeof SurveyName];
+export const Sender = {
+  user: "user",
+  assistant: "assistant",
+} as const;
+export type Sender = (typeof Sender)[keyof typeof Sender];
 export type Account = {
   id: string;
   user_id: string;
@@ -392,6 +397,12 @@ export type CommentReaction = {
   user_id: string;
   emoji: string;
   created_at: Generated<Timestamp>;
+};
+export type Conversation = {
+  id: string;
+  userId: string;
+  startedAt: Generated<Timestamp>;
+  interactedAt: Generated<Timestamp>;
 };
 export type CronJobs = {
   name: string;
@@ -665,6 +676,13 @@ export type MembershipInvitation = {
   invited_by_user_id: string | null;
   created_at: Generated<Timestamp>;
   updated_at: Generated<Timestamp>;
+};
+export type Message = {
+  id: string;
+  conversationId: string;
+  sender: Sender;
+  content: string;
+  createdAt: Generated<Timestamp>;
 };
 export type MixpanelIntegration = {
   project_id: string;
@@ -941,6 +959,7 @@ export type DB = {
   cloud_spend_alerts: CloudSpendAlert;
   comment_reactions: CommentReaction;
   comments: Comment;
+  Conversation: Conversation;
   cron_jobs: CronJobs;
   dashboard_widgets: DashboardWidget;
   dashboards: Dashboard;
@@ -957,6 +976,7 @@ export type DB = {
   llm_tools: LlmTool;
   media: Media;
   membership_invitations: MembershipInvitation;
+  Message: Message;
   mixpanel_integrations: MixpanelIntegration;
   models: Model;
   notification_preferences: NotificationPreference;
