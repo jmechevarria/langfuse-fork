@@ -18,6 +18,7 @@ import {
   SquarePercent,
   ClipboardPen,
   Clock,
+  BotMessageSquare,
 } from "lucide-react";
 import { type ReactNode } from "react";
 import { type Entitlement } from "@/src/features/entitlements/constants/entitlements";
@@ -29,6 +30,7 @@ import { useCommandMenu } from "@/src/features/command-k-menu/CommandMenuProvide
 import { usePostHogClientCapture } from "@/src/features/posthog-analytics/usePostHogClientCapture";
 import { CloudStatusMenu } from "@/src/features/cloud-status-notification/components/CloudStatusMenu";
 import { type ProductModule } from "@/src/ee/features/ui-customization/productModuleSchema";
+import { Badge } from "@/src/components/ui/badge";
 
 export enum RouteSection {
   Main = "main",
@@ -203,6 +205,13 @@ export const ROUTES: Route[] = [
     pathname: "/organization/[organizationId]/settings",
     icon: Settings,
     section: RouteSection.Secondary,
+  },
+  {
+    title: "Assistant",
+    pathname: "/assistant",
+    icon: BotMessageSquare,
+    section: RouteSection.Secondary,
+    label: Badge({ children: "New", variant: "destructive", size: "sm" }),
   },
   {
     title: "Support",
