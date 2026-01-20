@@ -13,6 +13,13 @@ import { StringOutputParser } from "@langchain/core/output_parsers";
 import { HumanMessage } from "@langchain/core/messages";
 
 export class AssistantService {
+  private static chatModel: ChatOpenAI = new ChatOpenAI({
+    openAIApiKey: process.env.MIGUEL_OPENAI_TOKEN,
+    modelName: "gpt-4o-mini",
+    temperature: 0.7,
+    streamUsage: false,
+  });
+
   /**
    * Retrieves a list of conversations for a given project.
    */
@@ -73,10 +80,9 @@ export class AssistantService {
     sender: MessageDomain["sender"],
     conversationId?: string,
   ): Promise<{ userMessage: MessageDomain }> {
-    let userMessage: MessageDomain, conversation: ConversationDomain;
+    let conversation: ConversationDomain;
 
-    const modelResponsePromise = this.processUserMessage(content);
-
+    let latestMessages: MessageDomain[] = [];
     if (conversationId) {
       conversation = await prisma.conversation.update({
         where: {
@@ -95,14 +101,14 @@ export class AssistantService {
         include: {
           messages: {
             orderBy: {
-              createdAt: "desc",
+              createdAt: "asc",
             },
-            take: 1,
+            take: 20,
           },
         },
       });
 
-      userMessage = conversation.messages[0];
+      latestMessages = conversation.messages;
     } else {
       {
         conversation = await prisma.conversation.create({
@@ -119,12 +125,10 @@ export class AssistantService {
         });
       }
 
-      userMessage = conversation.messages[0];
+      latestMessages = conversation.messages;
     }
 
-    if (!conversation) throw new InternalServerError("Unexpected error");
-
-    const modelResponse = await modelResponsePromise;
+    const modelResponse = await this.processUserMessage(latestMessages);
 
     await prisma.message.create({
       data: {
@@ -135,7 +139,7 @@ export class AssistantService {
     });
 
     return {
-      userMessage: MessageDomainSchema.parse(userMessage),
+      userMessage: MessageDomainSchema.parse(latestMessages.at(-1)),
     };
   }
 
@@ -182,17 +186,12 @@ export class AssistantService {
     });
   }
 
-  private static async processUserMessage(content: string) {
-    const chatModel: ChatOpenAI = new ChatOpenAI({
-      openAIApiKey: process.env.MIGUEL_OPENAI_TOKEN,
-      modelName: "gpt-4o-mini",
-      temperature: 0.7,
-      streamUsage: false,
-    });
-
-    const completion = await chatModel
+  private static async processUserMessage(latestMessages: MessageDomain[]) {
+    const completion = await this.chatModel
       .pipe(new StringOutputParser())
-      .invoke([new HumanMessage(content)]);
+      .invoke(
+        latestMessages.map((message) => new HumanMessage(message.content)),
+      );
 
     return completion;
   }
