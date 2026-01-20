@@ -98,6 +98,8 @@ export const pruneDatabase = async () => {
   await prisma.llmApiKeys.deleteMany();
   await prisma.comment.deleteMany();
   await prisma.media.deleteMany();
+  await prisma.conversation.deleteMany();
+  // await prisma.message.deleteMany();
 
   await truncateClickhouseTables();
 };
