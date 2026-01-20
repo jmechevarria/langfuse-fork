@@ -73,7 +73,7 @@ export class AssistantService {
     sender: MessageDomain["sender"],
     conversationId?: string,
   ): Promise<{ userMessage: MessageDomain }> {
-    let userMessage, conversation;
+    let userMessage: MessageDomain, conversation: ConversationDomain;
 
     const modelResponsePromise = this.processUserMessage(content);
 
@@ -84,33 +84,42 @@ export class AssistantService {
           id: conversationId,
         },
         data: {
+          messages: {
+            create: {
+              sender,
+              content,
+            },
+          },
           interactedAt: new Date(),
         },
-      });
-
-      userMessage = await prisma.message.create({
-        data: {
-          conversationId,
-          sender,
-          content,
+        include: {
+          messages: {
+            orderBy: {
+              createdAt: "desc",
+            },
+            take: 1,
+          },
         },
       });
+
+      userMessage = conversation.messages[0];
     } else {
-      userMessage = await prisma.$transaction(async (tx) => {
-        conversation = await tx.conversation.create({
+      {
+        conversation = await prisma.conversation.create({
           data: {
             userId,
+            messages: {
+              create: {
+                sender: "user",
+                content,
+              },
+            },
           },
+          include: { messages: {} },
         });
+      }
 
-        return await tx.message.create({
-          data: {
-            conversationId: conversation.id,
-            sender: "user",
-            content,
-          },
-        });
-      });
+      userMessage = conversation.messages[0];
     }
 
     if (!conversation) throw new InternalServerError("Unexpected error");
