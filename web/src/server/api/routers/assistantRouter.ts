@@ -76,6 +76,7 @@ export const assistantRouter = createTRPCRouter({
   deleteConversation: authenticatedProcedure
     .input(DeleteConversationInput)
     .mutation(async ({ ctx, input }) => {
+      console.log("useddd", ctx.session.user.id, input.id);
       await AssistantService.deleteConversation(ctx.session.user.id, input.id);
 
       return { success: true };

@@ -85,6 +85,7 @@ export const ConversationsList = ({
                       handleDeleteConversation(conversation.id);
                     }}
                     disabled={mutation.isPending}
+                    aria-label="Delete conversation"
                   >
                     <X size={14} />
                   </Button>
@@ -107,7 +108,12 @@ export const ConversationsList = ({
       <div className="md:hidden">
         <Sheet modal={true} open={isExpanded} onOpenChange={setIsExpanded}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              aria-label="Open drawer"
+            >
               <TextAlignStart className="h-4 w-4" />
             </Button>
           </SheetTrigger>

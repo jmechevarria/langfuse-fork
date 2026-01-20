@@ -53,7 +53,7 @@ import { queueAssignmentRouter } from "@/src/features/annotation-queues/server/a
 import { surveysRouter } from "@/src/server/api/routers/surveys";
 import { naturalLanguageFilterRouter } from "@/src/features/natural-language-filters/server/router";
 import { notificationPreferencesRouter } from "@/src/server/api/routers/notificationPreferences";
-import { assistantRouter } from "@/src/features/assistant/server/assistant-router";
+import { assistantRouter } from "@/src/server/api/routers/assistantRouter";
 
 /**
  * This is the primary router for your server.
